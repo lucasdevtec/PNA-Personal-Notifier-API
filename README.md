@@ -63,6 +63,8 @@ cp .env.example .env
 | `EVOLUTION_AUTO_RECONNECT` | Não | `true` | Tenta reiniciar a instância automaticamente se detectar desconexão |
 | `EVOLUTION_WEBHOOK_SECRET` | Sim | — | Segredo compartilhado para validar webhooks (mín. 16 caracteres) |
 | `EVOLUTION_WEBHOOK_URL` | Não | `http://api:3000/api/v1/webhooks/evolution?secret=...` | URL configurada na Evolution API |
+| `EXAMPLE_WEBHOOK_SECRET` | Não | — | Segredo opcional para o adaptador de exemplo (`POST /api/v1/webhooks/inbound/example`) |
+| `INBOUND_WEBHOOK_MAX_SKEW_SECONDS` | Não | `300` | Janela máxima (segundos) de anti-replay para timestamps de webhooks |
 | `QUEUE_NAME` | Não | `notifications` | Nome da fila BullMQ |
 | `QUEUE_MAX_ATTEMPTS` | Não | `5` | Máximo de tentativas por mensagem |
 | `QUEUE_BACKOFF_DELAY_MS` | Não | `3000` | Atraso inicial (ms) do backoff exponencial |
@@ -249,6 +251,7 @@ curl -X DELETE "http://localhost:3000/api/v1/applications/${APP_ID}/keys/${KEY_I
 | `GET` | `/api/v1/health` | Público | Saúde da API, PostgreSQL e Valkey |
 | `GET` | `/api/v1/health/whatsapp` | Admin API Key | Estado da conexão com o provedor WhatsApp |
 | `POST` | `/api/v1/webhooks/evolution` | Webhook Secret | Recebe eventos da Evolution API (idempotente) |
+| `POST` | `/api/v1/webhooks/inbound/:source` | App API Key + HMAC | Recebe webhooks personalizados (inclui adaptador `example` como referência) |
 | `POST` | `/api/v1/applications` | Admin API Key | Cria aplicação |
 | `GET` | `/api/v1/applications` | Admin API Key | Lista aplicações |
 | `POST` | `/api/v1/applications/:id/keys` | Admin API Key | Gera nova API Key |
@@ -278,6 +281,18 @@ npm run typecheck
 npm run build
 npm test
 ```
+
+---
+
+## Webhooks de Entrada Personalizados (`POST /api/v1/webhooks/inbound/:source`)
+
+Para integrar serviços que enviam payloads próprios (com assinatura HMAC, formatos específicos etc.) sem precisar de um middleware externo, o projeto inclui uma arquitetura extensível de adaptadores em `src/webhooks/inbound/`.
+
+- Veja o adaptador de referência em [src/webhooks/inbound/example.adapter.ts](src/webhooks/inbound/example.adapter.ts) (rota `POST /api/v1/webhooks/inbound/example`).
+- Para criar o seu próprio adaptador:
+  1. Copie `example.adapter.ts` implementando `InboundWebhookAdapter`.
+  2. Registre o novo adaptador no array `INBOUND_WEBHOOK_ADAPTERS` em [src/webhooks/webhooks.module.ts](src/webhooks/webhooks.module.ts).
+  3. Arquivos `src/webhooks/inbound/*.local.ts` são ignorados no `.gitignore` caso deseje manter integrações privadas apenas localmente.
 
 ---
 
