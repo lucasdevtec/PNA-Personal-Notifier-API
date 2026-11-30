@@ -7,6 +7,7 @@ import { MessagesModule } from './messages/messages.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProvidersModule } from './providers/providers.module.js';
 import { QueueModule } from './queue/queue.module.js';
+import { WebhooksModule } from './webhooks/webhooks.module.js';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { QueueModule } from './queue/queue.module.js';
     QueueModule,
     MessagesModule,
     HealthModule,
+    WebhooksModule,
   ],
 })
 export class AppModule {}
