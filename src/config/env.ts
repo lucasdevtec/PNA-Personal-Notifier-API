@@ -44,6 +44,12 @@ export const envSchema = z.object({
     .string()
     .min(16, 'EVOLUTION_WEBHOOK_SECRET must be at least 16 characters long'),
 
+  EXAMPLE_WEBHOOK_SECRET: z
+    .string()
+    .optional()
+    .transform((v) => (v && v.trim().length > 0 ? v.trim() : undefined)),
+  INBOUND_WEBHOOK_MAX_SKEW_SECONDS: z.coerce.number().int().min(30).max(3600).default(300),
+
   QUEUE_NAME: z.string().min(1).default('notifications'),
   QUEUE_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(20).default(5),
   QUEUE_BACKOFF_DELAY_MS: z.coerce.number().int().min(500).max(300000).default(3000),
