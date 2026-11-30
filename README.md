@@ -1,4 +1,4 @@
-# Personal Notify API
+# PNA - Personal Notifier API
 
 API pessoal de notificações via WhatsApp para homelab, aplicações pessoais e webhooks externos.
 

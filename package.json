@@ -1,7 +1,7 @@
 {
-  "name": "personal-notify-api",
+  "name": "pna-personal-notifier-api",
   "version": "1.0.0",
-  "description": "Personal WhatsApp notification API powered by NestJS, BullMQ, Valkey, PostgreSQL, Prisma, and Evolution API",
+  "description": "PNA - Personal Notifier API: personal WhatsApp notification API powered by NestJS, BullMQ, Valkey, PostgreSQL, Prisma, and Evolution API",
   "private": true,
   "type": "module",
   "engines": {
