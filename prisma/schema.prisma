@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MessagePriority {
+  LOW
+  NORMAL
+  HIGH
+}
+
+enum MessageStatus {
+  QUEUED
+  PROCESSING
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+model Application {
+  id                 String    @id @default(uuid()) @db.Uuid
+  name               String    @unique @db.VarChar(100)
+  description        String?   @db.VarChar(255)
+  isActive           Boolean   @default(true) @map("is_active")
+  rateLimitPerMinute Int       @default(30) @map("rate_limit_per_minute")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  apiKeys  ApiKey[]
+  messages Message[]
+
+  @@map("applications")
+}
+
+model ApiKey {
+  id            String    @id @default(uuid()) @db.Uuid
+  applicationId String    @map("application_id") @db.Uuid
+  name          String    @db.VarChar(100)
+  keyPrefix     String    @map("key_prefix") @db.VarChar(20)
+  keyHash       String    @unique @map("key_hash") @db.VarChar(128)
+  revokedAt     DateTime? @map("revoked_at")
+  lastUsedAt    DateTime? @map("last_used_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+  @@index([keyPrefix])
+  @@map("api_keys")
+}
+
+model Message {
+  id                String          @id @default(uuid()) @db.Uuid
+  applicationId     String          @map("application_id") @db.Uuid
+  title             String          @db.VarChar(160)
+  content           String          @db.Text
+  priority          MessagePriority @default(NORMAL)
+  status            MessageStatus   @default(QUEUED)
+  attempts          Int             @default(0)
+  maxAttempts       Int             @default(5) @map("max_attempts")
+  provider          String          @default("evolution") @db.VarChar(50)
+  providerMessageId String?         @map("provider_message_id") @db.VarChar(255)
+  lastError         String?         @map("last_error") @db.Text
+  createdAt         DateTime        @default(now()) @map("created_at")
+  sentAt            DateTime?       @map("sent_at")
+  deliveredAt       DateTime?       @map("delivered_at")
+  readAt            DateTime?       @map("read_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+
+  @@index([applicationId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([providerMessageId])
+  @@map("messages")
+}
+
+model WebhookEvent {
+  id                String   @id @default(uuid()) @db.Uuid
+  provider          String   @db.VarChar(50)
+  externalEventId   String   @map("external_event_id") @db.VarChar(255)
+  eventType         String   @map("event_type") @db.VarChar(100)
+  providerMessageId String?  @map("provider_message_id") @db.VarChar(255)
+  receivedAt        DateTime @default(now()) @map("received_at")
+  payload           Json
+
+  @@unique([provider, externalEventId])
+  @@index([providerMessageId])
+  @@map("webhook_events")
+}

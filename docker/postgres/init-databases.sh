@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+EVOLUTION_DB_NAME="${EVOLUTION_DB:-evolution}"
+
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL
+  SELECT 'CREATE DATABASE "${EVOLUTION_DB_NAME}"'
+  WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${EVOLUTION_DB_NAME}')\gexec
+EOSQL
